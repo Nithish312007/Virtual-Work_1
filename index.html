@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickNote - Your Personal Notes</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5fb;
+    color: #20243a;
+}
+
+.container {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+h1 { font-size: 32px; }
+.subtitle { color: #777; }
+
+.editor {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #00000010;
+}
+
+textarea {
+    width: 100%;
+    height: 130px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    resize: vertical;
+}
+
+button {
+    margin-top: 12px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #6257e8;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover { background: #4940c5; }
+
+.notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.note {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#status { color: #6257e8; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>📝 QuickNote</h1>
+    <p class="subtitle">Capture your thoughts. Keep them organized.</p>
+
+    <div class="editor">
+        <h3>Write a new note</h3>
+        <textarea id="noteInput"
+            placeholder="Write your thoughts here..."></textarea>
+        <button onclick="saveNote()">Save Note</button>
+        <p id="status"></p>
+    </div>
+
+    <h2>Your Notes</h2>
+    <div class="notes" id="notes"></div>
+
+</div>
+
+<script>
+async function loadNotes() {
+    const response = await fetch("/api/notes");
+    const notes = await response.json();
+
+    const container = document.getElementById("notes");
+    container.innerHTML = "";
+
+    notes.forEach(note => {
+        const card = document.createElement("div");
+        card.className = "note";
+        card.textContent = note.content;
+        container.appendChild(card);
+    });
+}
+
+async function saveNote() {
+    const input = document.getElementById("noteInput");
+    const status = document.getElementById("status");
+
+    if (!input.value.trim()) {
+        status.textContent = "Please write a note first!";
+        return;
+    }
+
+    const response = await fetch("/api/notes", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            content: input.value
+        })
+    });
+
+    if (response.ok) {
+        input.value = "";
+        status.textContent = "Note saved successfully!";
+        loadNotes();
+    } else {
+        status.textContent = "Unable to save note.";
+    }
+}
+
+loadNotes();
+</script>
+</body>
+</html>
